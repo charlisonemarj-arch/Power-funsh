@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Power Fush - Gestion d'Investissement & Parrainage</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuration de la police Inter et Ajout d'animations/décorations -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Arrière-plan plus doux */
+        }
+        /* Style personnalisé pour les cartes d'investissement */
+        .investment-card {
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            border: 1px solid #e0e7ff; /* Légère bordure */
+        }
+        .investment-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(28, 93, 154, 0.15); /* Ombre plus marquée du bleu */
+        }
+        .loading-ring {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #ffffff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        /* Effet d'arrière-plan pour la section héros */
+        .hero-bg {
+            background-image: linear-gradient(to top right, #f0f4f8, #e7edf4);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 10% 10%, rgba(28, 93, 154, 0.05) 10%, transparent 20%),
+                        radial-gradient(circle at 90% 90%, rgba(255, 193, 7, 0.1) 10%, transparent 20%);
+            pointer-events: none;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#1c5d9a', /* Bleu principal, évoque la confiance et le professionnalisme */
+                        'secondary-gold': '#ffc107', /* Accent doré pour la richesse et la valeur */
+                        'bg-light': '#f0f4f8', /* Arrière-plan global */
+                        'text-dark': '#1a202c', /* Texte très sombre */
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-text-dark antialiased">
+
+    <!-- En-tête (Header) et Navigation -->
+    <header class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="#" class="text-2xl font-extrabold text-primary-blue flex items-center">
+                <svg class="w-8 h-8 mr-2 text-secondary-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                Power Fush
+            </a>
+
+            <!-- Menu de bureau -->
+            <nav class="hidden md:flex space-x-8 font-medium">
+                <a href="#accueil" class="text-text-dark hover:text-secondary-gold transition duration-150">Accueil</a>
+                <a href="#investir-compte" class="text-text-dark hover:text-secondary-gold transition duration-150">Mon Compte</a>
+                <a href="#plans" class="text-text-dark hover:text-secondary-gold transition duration-150">Plans</a>
+                <a href="#fonctionnalites" class="text-text-dark hover:text-secondary-gold transition duration-150">Avantages</a>
+            </nav>
+
+            <!-- Bouton Mon Compte -->
+            <div class="hidden md:flex space-x-4 items-center">
+                <p id="user-status" class="text-sm text-gray-500 italic">Chargement...</p>
+                <button class="bg-primary-blue text-white py-2 px-5 rounded-full font-semibold hover:bg-secondary-gold hover:text-primary-blue transition duration-300 shadow-md">
+                    Accès Client
+                </button>
+            </div>
+
+            <!-- Bouton du menu mobile (Burger) -->
+            <button id="mobile-menu-button" class="md:hidden p-2 text-text-dark hover:text-primary-blue rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-blue">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </div>
+
+        <!-- Menu mobile déroulant -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100">
+            <nav class="flex flex-col space-y-2 p-4 font-medium">
+                <a href="#accueil" class="py-2 text-text-dark hover:text-secondary-gold hover:bg-gray-100 rounded-lg transition duration-150 px-3">Accueil</a>
+                <a href="#investir-compte" class="py-2 text-text-dark hover:text-secondary-gold hover:bg-gray-100 rounded-lg transition duration-150 px-3">Mon Compte</a>
+                <a href="#plans" class="py-2 text-text-dark hover:text-secondary-gold hover:bg-gray-100 rounded-lg transition duration-150 px-3">Plans</a>
+                <a href="#fonctionnalites" class="py-2 text-text-dark hover:text-secondary-gold hover:bg-gray-100 rounded-lg transition duration-150 px-3">Avantages</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Section Héro (Hero Section) avec décoration -->
+    <section id="accueil" class="hero-bg pt-20 pb-24 md:pt-28 md:pb-36">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <span class="inline-block bg-secondary-gold bg-opacity-20 text-secondary-gold text-sm font-semibold px-4 py-1 rounded-full mb-4 animate-pulse">
+                🚀 Investissement Panafricain
+            </span>
+            <h1 class="text-4xl sm:text-5xl lg:text-7xl font-extrabold text-text-dark leading-snug mb-6">
+                Façonnez votre <span class="text-primary-blue">Liberté Financière</span>
+            </h1>
+            <p class="text-lg md:text-xl text-gray-600 max-w-4xl mx-auto mb-12">
+                Power Fush est votre plateforme sécurisée pour des placements à haut potentiel, gérés par des experts et axés sur la croissance régionale.
+            </p>
+            <a href="#investir-compte" class="inline-block bg-primary-blue text-white font-bold text-xl py-4 px-10 rounded-full shadow-2xl hover:bg-secondary-gold hover:text-primary-blue transition duration-500 transform hover:scale-105">
+                Démarrer Mon Avenir →
+            </a>
+            
+            <!-- Illustration ou Indicateur Clé -->
+            <div class="mt-20">
+                <div class="bg-white p-6 rounded-2xl shadow-2xl max-w-lg mx-auto border-4 border-secondary-gold/50 transform rotate-1 transition duration-500 hover:rotate-0">
+                    <p class="text-2xl font-bold text-primary-blue mb-2">Votre Solde Actuel</p>
+                    <p id="hero-balance" class="text-5xl font-extrabold text-secondary-gold">0.00 XOF</p>
+                    <p class="text-sm text-gray-500 mt-2">Connectez-vous pour voir vos gains en temps réel.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Mon Compte, Dépôt & Parrainage -->
+    <section id="investir-compte" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl font-bold text-center text-text-dark mb-12">Portefeuille & Opérations</h2>
+            
+            <div id="loading-container" class="text-center p-10 hidden">
+                <div class="loading-ring mx-auto"></div>
+                <p class="mt-4 text-primary-blue">Connexion sécurisée au compte...</p>
+            </div>
+
+            <div id="account-interface" class="lg:grid lg:grid-cols-3 lg:gap-10 hidden">
+                <!-- Colonne 1: Résumé du Compte (Carte stylisée) -->
+                <div class="lg:col-span-1 bg-primary-blue p-8 rounded-2xl shadow-2xl mb-8 lg:mb-0 text-white relative overflow-hidden">
+                    <div class="absolute inset-0 opacity-10" style="background-image: url('https://placehold.co/600x400/1c5d9a/ffffff?text=FUSH'); background-size: cover;"></div>
+                    <div class="relative z-10">
+                        <h3 class="text-2xl font-bold mb-4 border-b border-secondary-gold pb-2">Mon Compte (Client)</h3>
+                        
+                        <div class="mb-4 p-4 bg-white/20 backdrop-blur-sm rounded-xl">
+                            <p class="text-sm font-light">Solde d'Investissement Actuel</p>
+                            <p id="account-balance" class="text-4xl font-extrabold text-secondary-gold">0.00 XOF</p>
+                        </div>
+
+                        <div class="mb-4 p-3 bg-white/10 rounded-lg">
+                            <p class="text-xs font-light">Mon ID Utilisateur (Support)</p>
+                            <p id="display-user-id" class="text-sm font-mono break-all font-semibold">...</p>
+                        </div>
+                        
+                        <div class="p-3 bg-white/10 rounded-lg">
+                            <p class="text-xs font-light">Code de Parrainage (5% Bonus!)</p>
+                            <div class="flex items-center space-x-2 mt-1">
+                                <p id="display-referral-code" class="text-xl font-bold text-white flex-grow">...</p>
+                                <button onclick="copyToClipboard('display-referral-code')" class="bg-secondary-gold text-primary-blue p-2 rounded-full text-sm font-bold hover:bg-white transition duration-150 shadow-lg">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5H6M8 5a2 2 0 00-2 2M8 5h8a2 2 0 002-2v-1a2 2 0 00-2-2H8a2 2 0 00-2 2v1a2 2 0 002 2z"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colonne 2 & 3: Formulaire de Dépôt (Carte professionnelle) -->
+                <div class="lg:col-span-2 bg-white p-8 rounded-2xl shadow-2xl border border-gray-100">
+                    <h3 class="text-3xl font-bold text-text-dark mb-5">Dépôt Flooz (Vérification Manuelle)</h3>
+                    
+                    <!-- Instructions de paiement manuel -->
+                    <div class="border-2 border-secondary-gold p-4 rounded-xl bg-yellow-50 mb-6">
+                        <h4 class="font-bold text-secondary-gold mb-2 flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm-1 4a1 1 0 011-1h.01a1 1 0 011 1v7a1 1 0 01-2 0V6z" clip-rule="evenodd" fill-rule="evenodd"></path></svg>
+                            Instructions de Paiement
+                        </h4>
+                        <ol class="list-decimal list-inside space-y-1 text-sm text-gray-700">
+                            <li>Effectuez le transfert Flooz **manuellement** sur ce numéro (Moov Togo) : <span class="font-mono font-bold text-primary-blue">+228 98 02 76 13</span>.</li>
+                            <li>Entrez le montant et l'ID de Transaction (reçu par SMS) ci-dessous.</li>
+                            <li>Soumettez pour vérification (délai max. 24h).</li>
+                        </ol>
+                    </div>
+
+                    <form id="deposit-form" class="space-y-4">
+                        <!-- Champ Montant -->
+                        <div>
+                            <label for="deposit-amount" class="block text-sm font-medium text-gray-700">Montant du Dépôt (XOF)</label>
+                            <input type="number" id="deposit-amount" min="1000" placeholder="Minimum 1000 XOF" required class="mt-1 block w-full rounded-xl border-gray-300 shadow-sm focus:border-primary-blue focus:ring-primary-blue p-3 border transition duration-150">
+                        </div>
+
+                        <!-- Champ ID de Transaction -->
+                        <div>
+                            <label for="transaction-id" class="block text-sm font-medium text-gray-700">ID de Transaction Flooz (Obligatoire)</label>
+                            <input type="text" id="transaction-id" placeholder="Ex: T0123456789" required class="mt-1 block w-full rounded-xl border-gray-300 shadow-sm focus:border-primary-blue focus:ring-primary-blue p-3 border uppercase transition duration-150">
+                            <p class="text-xs text-gray-500 mt-1">L'ID est la seule preuve de paiement pour la vérification manuelle.</p>
+                        </div>
+
+                        <!-- Champ Code de Parrainage -->
+                        <div>
+                            <label for="referral-input" class="block text-sm font-medium text-gray-700">Code de Parrainage (Optionnel)</label>
+                            <input type="text" id="referral-input" placeholder="Code de l'ami (pour le bonus!)" class="mt-1 block w-full rounded-xl border-gray-300 shadow-sm focus:border-secondary-gold focus:ring-secondary-gold p-3 border uppercase transition duration-150">
+                        </div>
+
+                        <div class="pt-4">
+                            <button type="submit" id="deposit-button" class="mt-6 w-full bg-secondary-gold text-primary-blue py-3 rounded-full font-extrabold hover:bg-primary-blue hover:text-white transition duration-300 shadow-xl flex items-center justify-center transform hover:scale-[1.01]">
+                                <span id="deposit-text">Soumettre & Vérifier le Dépôt</span>
+                                <div id="deposit-loading" class="loading-ring ml-3 hidden"></div>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Message d'Avertissement et de Retour -->
+                    <div id="deposit-message" class="mt-6 p-4 rounded-xl text-center text-sm border-2 hidden transition duration-300">
+                        <!-- Les messages de succès/erreur seront insérés ici -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Plans d'Investissement (Investment Plans) -->
+    <section id="plans" class="py-20 bg-bg-light">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl font-bold text-center text-text-dark mb-6">Nos Stratégies d'Investissement</h2>
+            <p class="text-center text-lg text-gray-600 max-w-2xl mx-auto mb-16">Choisissez parmi nos trois portefeuilles gérés, optimisés pour différents horizons et niveaux de risque.</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Plan 1: Sécurité -->
+                <div class="investment-card bg-white p-8 rounded-2xl shadow-2xl border-t-8 border-green-500 flex flex-col">
+                    <h3 class="text-2xl font-extrabold text-green-600 mb-2">Sécurité (Faible Risque)</h3>
+                    <p class="text-gray-500 mb-6">Préserve le capital, axé sur la stabilité.</p>
+                    <div class="text-6xl font-extrabold text-primary-blue mb-4">5%<span class="text-xl font-medium text-gray-400"> / An (cible)</span></div>
+                    <ul class="space-y-3 text-gray-600 flex-grow">
+                        <li class="flex items-center font-medium"><svg class="w-5 h-5 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>Minimum faible (1000 XOF)</li>
+                        <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>Investissements obligataires</li>
+                        <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>Retraits flexibles</li>
+                    </ul>
+                    <button class="mt-8 bg-gray-200 text-text-dark py-3 rounded-full font-semibold hover:bg-green-100 transition duration-150 shadow-md border-2 border-gray-200">
+                        Choisir ce plan
+                    </button>
+                </div>
+
+                <!-- Plan 2: Croissance (Recommandé) -->
+                <div class="investment-card bg-white p-8 rounded-2xl shadow-2xl border-t-8 border-secondary-gold flex flex-col relative transform scale-105">
+                    <span class="absolute -top-4 right-6 bg-secondary-gold text-primary-blue text-sm font-bold px-4 py-1 rounded-full uppercase shadow-xl">Le Plus Populaire</span>
+                    <h3 class="text-2xl font-extrabold text-secondary-gold mb-2">Croissance (Moyen Risque)</h3>
+                    <p class="text-gray-500 mb-6">Maximise les gains, équilibre parfait.</p>
+                    <div class="text-6xl font-extrabold text-primary-blue mb-4">12%<span class="text-xl font-medium text-gray-400"> / An (cible)</span></div>
+                    <ul class="space-y-3 text-gray-600 flex-grow">
+                        <li class="flex items-center font-medium"><svg class="w-5 h-5 mr-2 text-secondary-gold" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>Minimum recommandé (5000 XOF)</li>
+                        <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-secondary-gold" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>Actions régionales & FNB</li>
+                        <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-secondary-gold" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>Accès aux rapports Pro</li>
+                    </ul>
+                    <button class="mt-8 bg-primary-blue text-white py-3 rounded-full font-extrabold hover:bg-secondary-gold hover:text-primary-blue transition duration-300 shadow-xl border-2 border-primary-blue">
+                        Commencer l'investissement
+                    </button>
+                </div>
+
+                <!-- Plan 3: Performance -->
+                <div class="investment-card bg-white p-8 rounded-2xl shadow-2xl border-t-8 border-red-500 flex flex-col">
+                    <h3 class="text-2xl font-extrabold text-red-600 mb-2">Performance (Haut Risque)</h3>
+                    <p class="text-gray-500 mb-6">Recherche de rendements maximaux.</p>
+                    <div class="text-6xl font-extrabold text-primary-blue mb-4">18%<span class="text-xl font-medium text-gray-400"> / An (cible)</span></div>
+                    <ul class="space-y-3 text-gray-600 flex-grow">
+                        <li class="flex items-center font-medium"><svg class="w-5 h-5 mr-2 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>Nécessite minimum (10.000 XOF)</li>
+                        <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>Cryptos et actifs privés</li>
+                        <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>Support prioritaire dédié</li>
+                    </ul>
+                    <button class="mt-8 bg-gray-200 text-text-dark py-3 rounded-full font-semibold hover:bg-red-100 transition duration-150 shadow-md border-2 border-gray-200">
+                        Explorer les détails
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Statistiques Clés (Key Statistics) -->
+    <section id="statistiques" class="py-16 bg-primary-blue text-white shadow-inner">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-center mb-12">Nos performances et notre communauté</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <!-- Stat 1 -->
+                <div class="p-4 rounded-xl">
+                    <p class="text-4xl font-extrabold text-secondary-gold">5K+</p>
+                    <p class="mt-2 text-sm font-medium text-gray-300">Clients Satisfaits</p>
+                </div>
+                <!-- Stat 2 -->
+                <div class="p-4 rounded-xl">
+                    <p class="text-4xl font-extrabold text-secondary-gold">99.9%</p>
+                    <p class="mt-2 text-sm font-medium text-gray-300">Fiabilité de la Plateforme</p>
+                </div>
+                <!-- Stat 3 -->
+                <div class="p-4 rounded-xl">
+                    <p class="text-4xl font-extrabold text-secondary-gold">20M+</p>
+                    <p class="mt-2 text-sm font-medium text-gray-300">XOF Investis</p>
+                </div>
+                 <!-- Stat 4 -->
+                <div class="p-4 rounded-xl">
+                    <p class="text-4xl font-extrabold text-secondary-gold">4/5</p>
+                    <p class="mt-2 text-sm font-medium text-gray-300">Note de Confiance</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Fonctionnalités (Features) -->
+    <section id="fonctionnalites" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl font-bold text-center text-text-dark mb-12">Nos Avantages Clés</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <!-- Feature 1: Expertise Locale -->
+                <div class="p-6 bg-bg-light rounded-2xl shadow-lg investment-card border-l-4 border-primary-blue">
+                    <div class="text-primary-blue mb-4">
+                        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-5a2 2 0 00-2-2h-5a2 2 0 00-2 2v5zM4 14h5v-5a2 2 0 00-2-2H4a2 2 0 00-2 2v5zM15 1v12a2 2 0 01-2 2H2a2 2 0 01-2-2V1h15zM22 1v12a2 2 0 01-2 2h-5a2 2 0 01-2-2V1h9z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-text-dark mb-2">Expertise Régionale</h3>
+                    <p class="text-gray-600">Nous connaissons le marché UEMOA. Nos stratégies sont adaptées aux réalités économiques locales pour une croissance maximale.</p>
+                </div>
+
+                <!-- Feature 2: Sécurité Renforcée -->
+                <div class="p-6 bg-bg-light rounded-2xl shadow-lg investment-card border-l-4 border-secondary-gold">
+                    <div class="text-secondary-gold mb-4">
+                        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.002 12.002 0 002.924 12c.074 2.162.775 4.307 2.052 6.142l2.386 2.584A1 1 0 007.414 22h9.172a1 1 0 00.707-.293l2.386-2.584c1.277-1.835 1.978-3.98 2.052-6.142a12.002 12.002 0 00-2.836-8.995z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-text-dark mb-2">Sécurité et Confidentialité</h3>
+                    <p class="text-gray-600">Vos données et vos fonds sont notre priorité absolue, protégés par le chiffrement de bout en bout et les normes KYC les plus strictes.</p>
+                </div>
+
+                <!-- Feature 3: Parrainage Récompensé -->
+                <div class="p-6 bg-bg-light rounded-2xl shadow-lg investment-card border-l-4 border-primary-blue">
+                    <div class="text-primary-blue mb-4">
+                        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a4 4 0 014-4h.5a4 4 0 014 4v1zm0 0h6m-3 0v-1a4 4 0 00-4-4H9a4 4 0 00-4 4v1m-6 0h6m6-7a4 4 0 100-8 4 4 0 000 8zm-2 5a2 2 0 100-4 2 2 0 000 4zM20 17v-4a2 2 0 00-2-2h-3"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-text-dark mb-2">Programme de Parrainage</h3>
+                    <p class="text-gray-600">Invitez vos amis et recevez un bonus de 5% sur leur premier dépôt, une manière de faire grandir votre réseau financier.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section CTA Finale (Final Call to Action) -->
+    <section class="py-20 bg-primary-blue/90 text-white shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-4xl font-bold mb-4">Ne laissez plus votre argent dormir.</h2>
+            <p class="text-xl text-gray-200 mb-8">Le moment d'agir pour votre patrimoine, c'est maintenant. Zéro frais d'ouverture de compte.</p>
+            <a href="#investir-compte" class="inline-block bg-secondary-gold text-primary-blue font-extrabold text-xl py-4 px-10 rounded-full shadow-2xl hover:bg-white transition duration-300 transform hover:scale-110 border-4 border-secondary-gold">
+                Créer Mon Espace Client
+            </a>
+        </div>
+    </section>
+
+    <!-- Pied de page (Footer) -->
+    <footer class="bg-text-dark text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-5 gap-8">
+            <!-- Colonne 1: Logo et Mission -->
+            <div class="col-span-2 md:col-span-2">
+                <h3 class="text-3xl font-extrabold text-secondary-gold mb-4">Power Fush</h3>
+                <p class="text-sm text-gray-400">Pionnier de l'investissement digital en Afrique de l'Ouest. Nous transformons l'épargne en opportunités.</p>
+                <p class="text-sm text-gray-400 mt-4">Email: support@powerfush.com</p>
+                <p class="text-sm text-secondary-gold font-mono">+228 98 02 76 13 (Flooz)</p>
+            </div>
+
+            <!-- Colonne 2: Liens Rapides -->
+            <div>
+                <h4 class="text-lg font-semibold mb-4 border-b border-gray-700 pb-1">Plateforme</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="#accueil" class="text-gray-400 hover:text-secondary-gold transition duration-150">Accueil</a></li>
+                    <li><a href="#investir-compte" class="text-gray-400 hover:text-secondary-gold transition duration-150">Compte Client</a></li>
+                    <li><a href="#plans" class="text-gray-400 hover:text-secondary-gold transition duration-150">Plans d'Investissement</a></li>
+                    <li><a href="#fonctionnalites" class="text-gray-400 hover:text-secondary-gold transition duration-150">Avantages</a></li>
+                </ul>
+            </div>
+
+            <!-- Colonne 3: Support -->
+            <div>
+                <h4 class="text-lg font-semibold mb-4 border-b border-gray-700 pb-1">Aide</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="#" class="text-gray-400 hover:text-secondary-gold transition duration-150">FAQ</a></li>
+                    <li><a href="#" class="text-gray-400 hover:text-secondary-gold transition duration-150">Conditions Générales</a></li>
+                    <li><a href="#" class="text-gray-400 hover:text-secondary-gold transition duration-150">Déclaration de Risque</a></li>
+                </ul>
+            </div>
+
+            <!-- Colonne 4: Réseaux Sociaux -->
+            <div>
+                <h4 class="text-lg font-semibold mb-4 border-b border-gray-700 pb-1">Suivez-nous</h4>
+                <div class="flex space-x-3 mt-4">
+                    <!-- Icônes des réseaux sociaux (SVG simplifiés) -->
+                    <a href="#" class="text-gray-400 hover:text-secondary-gold transition duration-150 transform hover:scale-110"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M19.633 7.994c-.161.082-.331.144-.508.19A3.993 3.993 0 0021 5.92c-.6.335-1.25.56-1.93.682A3.978 3.978 0 0016.326 4c-2.19 0-3.963 1.773-3.963 3.963 0 .31.036.61.104.896A11.233 11.233 0 013 4.673c-.347.595-.546 1.288-.546 2.025 0 1.378.7 2.59 1.765 3.324A3.93 3.93 0 013.9 9.38c.036 1.493 1.066 2.74 2.527 3.013a3.978 3.978 0 01-1.782.067c.4 1.246 1.577 2.155 2.97 2.18A8.003 8.003 0 013 18.06c1.656.962 3.593 1.523 5.666 1.523C13.626 19.583 19 14.28 19 8.797c0-.138-.003-.274-.007-.407.247-.18.463-.393.64-.627z"></path></svg></a>
+                    <a href="#" class="text-gray-400 hover:text-secondary-gold transition duration-150 transform hover:scale-110"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm3.308 15.65h-2.128v-5.618h2.128v5.618zm-1.063-6.66c-.663 0-1.077-.45-1.077-1.002 0-.546.414-.996 1.077-.996.664 0 1.076.45 1.076.996 0 .552-.413 1.002-1.076 1.002zM17 17.65h-2.127V12.98c0-1.12-.34-1.88-1.428-1.88-.778 0-1.245.52-1.455 1.02a1.95 1.95 0 00-.094.67v5.86h-2.127s.03-5.325 0-5.865V11.22c0-.525-.333-1.002-.916-1.002-.583 0-1.06.477-1.06 1.002v6.43h-2.127s.03-5.325 0-5.865V9.05h2.127v.88c.365-.632 1.006-1.12 2.21-1.12 1.54 0 2.705.88 3.16 2.72v6.12z"></path></svg></a>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 border-t border-gray-700 pt-8 text-center">
+            <p class="text-xs text-gray-500">&copy; 2025 Power Fush. Tous droits réservés. L'investissement comporte des risques. Consultez un professionnel financier.</p>
+        </div>
+    </footer>
+
+    <!-- Firebase SDK Imports -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, onSnapshot, setDoc, updateDoc, collection, query, where, getDocs, runTransaction, arrayUnion, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // IMPORTANT: Activez le niveau de journalisation de débogage pour Firebase
+        setLogLevel('debug');
+
+        // Variables Globales Fournies par l'environnement
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        // Initialisation des services Firebase
+        let app, db, auth, userId = null;
+        let isAuthReady = false;
+
+        const loadingContainer = document.getElementById('loading-container');
+        const accountInterface = document.getElementById('account-interface');
+        const userStatusEl = document.getElementById('user-status');
+        const heroBalanceEl = document.getElementById('hero-balance'); // Nouveau pour la section Hero
+        const balanceEl = document.getElementById('account-balance');
+        const userIdEl = document.getElementById('display-user-id');
+        const referralCodeEl = document.getElementById('display-referral-code');
+        const depositForm = document.getElementById('deposit-form');
+        const depositButton = document.getElementById('deposit-button');
+        const depositLoading = document.getElementById('deposit-loading');
+        const depositText = document.getElementById('deposit-text');
+        const depositMessageEl = document.getElementById('deposit-message');
+        const transactionIdInput = document.getElementById('transaction-id'); 
+
+        // État du compte local
+        let userProfile = {
+            balance: 0,
+            referralCode: '',
+            referredBy: null
+        };
+
+        // Fonction utilitaire pour le formatage monétaire
+        const formatCurrency = (amount) => {
+            // Assurez-vous que l'affichage est toujours un nombre propre
+            const numericAmount = parseFloat(amount) || 0;
+            return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XOF' }).format(numericAmount);
+        };
+
+        // 1. Initialisation de l'application et de l'authentification
+        const setupFirebase = async () => {
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Authentification
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                // Écouter les changements d'état d'authentification
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        userIdEl.textContent = userId;
+                        // Utilise les 8 premiers chars de l'UID comme code de parrainage
+                        referralCodeEl.textContent = userId.substring(0, 8).toUpperCase(); 
+                        userStatusEl.textContent = 'Client Authentifié';
+                        isAuthReady = true;
+                        loadingContainer.classList.add('hidden');
+                        accountInterface.classList.remove('hidden');
+                        
+                        // Lancer l'écouteur Firestore
+                        setupProfileListener();
+                    } else {
+                        userStatusEl.textContent = 'Visiteur';
+                        console.error("Échec de l'authentification Firebase.");
+                    }
+                });
+            } catch (error) {
+                console.error("Erreur lors de l'initialisation de Firebase:", error);
+                userStatusEl.textContent = 'Erreur Auth';
+                loadingContainer.innerHTML = `<p class="text-red-500">Erreur de connexion : ${error.message}</p>`;
+                loadingContainer.classList.remove('hidden');
+            }
+        };
+
+        // 2. Écouteur Firestore pour le profil utilisateur
+        const setupProfileListener = () => {
+            if (!isAuthReady || !userId) return;
+
+            // Chemin de la collection privée de l'utilisateur
+            const profileDocRef = doc(db, `artifacts/${appId}/users/${userId}/profile/data`);
+
+            // Écouter le profil utilisateur en temps réel
+            onSnapshot(profileDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    userProfile = {
+                        ...userProfile,
+                        ...docSnap.data()
+                    };
+                    // Assurer que le solde est un nombre, sinon initialiser à 0
+                    userProfile.balance = parseFloat(userProfile.balance) || 0;
+                } else {
+                    // Créer un profil initial si inexistant
+                    console.log("Création du profil initial...");
+                    setDoc(profileDocRef, {
+                        balance: 0,
+                        referredBy: null,
+                        referralCode: userId.substring(0, 8).toUpperCase(),
+                        creationTime: new Date().toISOString(),
+                    }, { merge: true }).catch(err => console.error("Erreur création profil:", err));
+                }
+
+                // Mettre à jour l'interface utilisateur
+                const formattedBalance = formatCurrency(userProfile.balance);
+                balanceEl.textContent = formattedBalance;
+                heroBalanceEl.textContent = formattedBalance; // Mise à jour dans la section Hero
+            }, (error) => {
+                console.error("Erreur onSnapshot profil:", error);
+            });
+        };
+
+        // 3. Gestion de la soumission du dépôt
+        depositForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const amountInput = document.getElementById('deposit-amount');
+            const referralInput = document.getElementById('referral-input');
+            const transactionId = transactionIdInput.value.trim().toUpperCase();
+            
+            const amount = parseFloat(amountInput.value);
+            const referralCode = referralInput.value.trim().toUpperCase();
+
+            // Validation simple
+            if (isNaN(amount) || amount < 1000) {
+                showMessage("Le montant minimum de dépôt est de 1000 XOF.", 'error');
+                return;
+            }
+            if (!transactionId || transactionId.length < 5) {
+                showMessage("Veuillez entrer un ID de Transaction Flooz valide pour vérification.", 'error');
+                return;
+            }
+
+            // Afficher le chargement
+            depositButton.disabled = true;
+            depositText.textContent = 'Soumission en cours...';
+            depositLoading.classList.remove('hidden');
+            depositMessageEl.classList.add('hidden'); // Cacher le message précédent
+
+            try {
+                // Créer une demande de dépôt en attente
+                await submitManualDepositRequest(amount, referralCode, transactionId);
+
+                // Réinitialiser le formulaire
+                depositForm.reset();
+
+                showMessage(`Demande de dépôt de ${formatCurrency(amount)} soumise avec succès. Votre solde sera mis à jour après vérification manuelle de l'ID de Transaction.`, 'success');
+
+            } catch (error) {
+                console.error("Erreur de soumission de dépôt:", error);
+                showMessage(error.message, 'error');
+            } finally {
+                depositButton.disabled = false;
+                depositText.textContent = 'Soumettre & Vérifier le Dépôt';
+                depositLoading.classList.add('hidden');
+            }
+        });
+
+        // 4. Fonction pour soumettre la demande de dépôt manuel
+        const submitManualDepositRequest = async (amount, referralCode, transactionId) => {
+            if (!isAuthReady || !userId) {
+                throw new Error("Erreur: Utilisateur non authentifié. Veuillez recharger la page.");
+            }
+
+            // Référence à la collection de demandes de dépôt publiques (pour l'admin)
+            const depositRequestsColRef = collection(db, `artifacts/${appId}/public/data/deposit_requests`);
+            
+            // Effectuer l'écriture dans Firestore
+            const depositRequestRecord = {
+                userId: userId,
+                amount: amount,
+                transactionId: transactionId,
+                referralCodeUsed: referralCode || null,
+                method: 'Flooz',
+                recipientNumber: '+22898027613',
+                timestamp: new Date().toISOString(),
+                status: 'PENDING_MANUAL_REVIEW', // Statut: En attente de vérification manuelle
+            };
+            
+            // Utilise un ID de document unique basé sur l'ID de transaction pour éviter les doublons accidentels
+            await setDoc(doc(depositRequestsColRef, transactionId), depositRequestRecord);
+        };
+
+        // 5. Afficher les messages de retour
+        const showMessage = (message, type) => {
+            depositMessageEl.textContent = message;
+            depositMessageEl.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'bg-green-100', 'text-green-700', 'bg-yellow-100', 'text-yellow-700', 'border-red-500', 'border-green-500', 'border-yellow-500');
+
+            if (type === 'success') {
+                depositMessageEl.classList.add('bg-green-100', 'text-green-700', 'border-green-500');
+            } else if (type === 'warning') {
+                depositMessageEl.classList.add('bg-yellow-100', 'text-yellow-700', 'border-yellow-500');
+            } else { // error
+                depositMessageEl.classList.add('bg-red-100', 'text-red-700', 'border-red-500');
+            }
+            depositMessageEl.classList.remove('hidden');
+        };
+        
+        // 6. Fonction pour copier dans le presse-papiers
+        window.copyToClipboard = (elementId) => {
+            const el = document.getElementById(elementId);
+            const textToCopy = el.textContent || el.innerText;
+            
+            // Utiliser document.execCommand('copy') pour la compatibilité dans l'iFrame
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            
+            try {
+                document.execCommand('copy');
+                showMessage(`Code de parrainage copié : ${textToCopy} !`, 'success');
+            } catch (err) {
+                showMessage('Impossible de copier le code.', 'error');
+            } finally {
+                document.body.removeChild(tempInput);
+            }
+        };
+
+        // 7. Lancement de l'application
+        window.onload = setupFirebase;
+        loadingContainer.classList.remove('hidden'); // Afficher l'indicateur de chargement
+    </script>
+
+    <!-- JavaScript pour le menu mobile (inchangé) -->
+    <script>
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        // Fonction pour basculer la visibilité du menu mobile
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Fermer le menu si un lien est cliqué (UX mobile)
+        const mobileLinks = mobileMenu.querySelectorAll('a, button');
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                // Sauf pour les boutons de connexion/inscription qui peuvent ouvrir un modal
+                if (link.getAttribute('href') !== '#') {
+                    mobileMenu.classList.add('hidden');
+                }
+            });
+        });
+
+        // Simple Smooth Scroll pour les ancres
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
+
+
